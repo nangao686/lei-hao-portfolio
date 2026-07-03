@@ -1,0 +1,14 @@
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Data files (local videos and thumbnails)
+data/files/*
+data/thumbs/*
+!data/files/.gitkeep
+!data/thumbs/.gitkeep
+
+# Windows
+Thumbs.db
+*.swp
+.DS_Store

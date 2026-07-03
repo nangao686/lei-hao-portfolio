@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Lei Hao Portfolio</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function(){
+  if (window.location.protocol === 'file:') {
+    window.location.replace('http://127.0.0.1:8765/');
+  }
+})();
+</script>
+</head>
+<body>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="hero">
+  <div class="hero-bg" id="heroBg">
+    <div class="grid-overlay"></div></div>
+  <div class="hero-gradient-layer"></div>
+  <div class="hero-particle" id="particle1"></div>
+  <div class="hero-particle" id="particle2"></div>
+  <div class="hero-particle" id="particle3"></div>
+  
+  <div class="hero-content">
+    <p class="hero-eyebrow">&#10022; Lei Hao / Visual Director</p>
+    <h1 class="hero-title">Lei Hao<br>Portfolio</h1>
+    <p class="hero-sub">Vision Showreel &middot; Creative Unlimited</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="scrollToGallery()">
+        <i class="fas fa-play"></i> <span>&#27983;&#35272;&#20316;&#21697;</span>
+      </button>
+      <button class="btn btn-outline btn-lg" onclick="openAddModal()">
+        <i class="fas fa-plus"></i> <span>&#28155;&#21152;&#35270;&#39057;</span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</header>
+
+<main>
+  <section class="gallery-header" id="gallery">
+    <div class="container">
+      <div class="filter-bar glass" id="filterBar"></div>
+      <div class="gallery-toolbar">
+        <span class="gallery-count" id="videoCount">&#20849; 0 &#20010;&#35270;&#39057;</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-ghost" onclick="openCatModal()">
+            <i class="fas fa-tags"></i> &#20998;&#31867;&#31649;&#29702;
+          </button>
+          <button class="btn btn-sm btn-primary" onclick="openAddModal()">
+            <i class="fas fa-plus"></i> &#28155;&#21152;&#35270;&#39057;
+          </button>
+        </div>
+      
+        <button class="btn btn-sm btn-ghost mobile-toggle" onclick="toggleMobilePreview()">
+          <i class="fas fa-mobile-screen-button"></i> <span id="mobileToggleText">&#25163;&#26426;&#39044;&#35272;</span>
+        </button>
+</div>
+    </div>
+  </section>
+
+  <section class="gallery-section">
+    <div class="container">
+      <div class="video-grid" id="videoGrid"></div>
+      <div class="empty-state" id="emptyState">
+        <i class="fas fa-video"></i>
+        <h3>&#26242;&#26080;&#35270;&#39057;</h3>
+        <p>&#28857;&#20987;&#19978;&#26041;&#12300;&#28155;&#21152;&#35270;&#39057;&#12301;&#25353;&#38062;&#24320;&#22987;&#21019;&#24314;&#20320;&#30340;&#20316;&#21697;&#38598;</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Player Modal -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal player-modal">
+    <button class="modal-close" onclick="closePlayer()"><i class="fas fa-xmark"></i></button>
+    <div class="player-container">
+      <video id="videoPlayer" controls autoplay></video>
+    </div>
+    <div class="player-info">
+      <h3 class="player-title" id="playerTitle"></h3>
+      <p class="player-desc" id="playerDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Video Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal edit-modal">
+    <button class="modal-close" onclick="closeEditModal()"><i class="fas fa-xmark"></i></button>
+    <h2 id="editModalTitle">&#28155;&#21152;&#35270;&#39057;</h2>
+    <form id="editForm" onsubmit="saveVideo(event)">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label for="editTitle">&#35270;&#39057;&#26631;&#39064; <span class="required">*</span></label>
+        <input type="text" id="editTitle" placeholder="&#20363;&#22914;&#65306;&#23665;&#38388;&#26216;&#38632; &middot; 4K HDR" required>
+      </div>
+      <div class="form-group">
+        <label for="editCategory">&#20998;&#31867; <span class="required">*</span></label>
+        <select id="editCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>&#35270;&#39057;&#26469;&#28304; <span class="required">*</span></label>
+        <div class="source-tabs">
+          <button type="button" class="source-tab active" data-source="url" onclick="switchSourceTab('url')">
+            <i class="fas fa-globe"></i> &#36828;&#31243;&#38142;&#25509;
+          </button>
+          <button type="button" class="source-tab" data-source="file" onclick="switchSourceTab('file')">
+            <i class="fas fa-computer"></i> &#26412;&#22320;&#19978;&#20256;
+          </button>
+        </div>
+      </div>
+      <div class="form-group source-panel" id="urlPanel">
+        <label for="editUrl">&#35270;&#39057;&#38142;&#25509; (mp4 / webm)</label>
+        <input type="url" id="editUrl" placeholder="https://example.com/video.mp4">
+        <small class="form-hint">&#22635;&#20889;&#36828;&#31243;&#35270;&#39057;&#30340;URL&#22320;&#22336;</small>
+      </div>
+      <div class="form-group source-panel" id="filePanel" style="display:none">
+        <label for="editFile">&#36873;&#25321;&#26412;&#22320;&#35270;&#39057;&#25991;&#20214;</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="editFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="handleVideoFileSelect(event)">
+          <div class="file-drop-zone">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <p>&#28857;&#20987;&#36873;&#25319;&#35270;&#39057;&#25991;&#20214;</p>
+            <small>&#25903;&#25345; mp4 / webm / mov &#31561;&#26684;&#24335;</small>
+          </div>
+          <div class="file-selected" id="videoFileInfo" style="display:none">
+            <i class="fas fa-file-video"></i>
+            <span id="videoFileName"></span>
+            <button type="button" class="file-remove-btn" onclick="clearVideoFile()"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="form-divider"><span>&#23553;&#38754;&#35774;&#32622;</span></div>
+      <div class="form-group" id="thumbCaptureGroup">
+        <div class="thumb-preview">
+          <i class="fas fa-camera"></i>
+          <span>&#20445;&#23384;&#26102;&#20250;&#33258;&#21160;&#25235;&#21462;&#35270;&#39057;&#31532;&#19968;&#24149;&#20316;&#20026;&#23553;&#38754;</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editDesc">&#31616;&#20171;</label>
+        <textarea id="editDesc" rows="3" placeholder="&#36755;&#20837;&#35270;&#39057;&#31616;&#20171;"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">&#21462;&#28040;</button>
+        <button type="submit" class="btn btn-primary" id="editSubmitBtn">&#20445;&#23384;</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Category Management Modal -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal cat-modal">
+    <button class="modal-close" onclick="closeCatModal()"><i class="fas fa-xmark"></i></button>
+    <h2>&#20998;&#31867;&#31649;&#29702;</h2>
+    <p class="cat-count" id="catCount">&#20849; 0 &#20010;&#20998;&#31867;</p>
+    <div class="cat-list" id="catList"></div>
+    <div class="cat-add-row">
+      <input type="text" id="catNewName" placeholder="&#36755;&#20837;&#26032;&#20998;&#31867;&#21517;&#31216;" maxlength="20">
+      <button class="btn btn-primary btn-sm" onclick="addCategory()">&#28155;&#21152;</button>
+    </div>
+    <div class="form-actions" style="margin-top:20px">
+      <button class="btn btn-outline" onclick="closeCatModal()">&#23436;&#25104;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal delete-modal">
+    <button class="modal-close" onclick="closeDeleteModal()"><i class="fas fa-xmark"></i></button>
+    <i class="fas fa-exclamation-triangle delete-icon"></i>
+    <h2>&#30830;&#35748;&#21024;&#38500;</h2>
+    <p>&#30830;&#23450;&#35201;&#21024;&#38500;&#35270;&#39057;&#12300;<span id="deleteTitle"></span>&#12301;&#21527;&#65311;&#27492;&#25805;&#20316;&#19981;&#21487;&#25764;&#38144;&#12290;</p>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeDeleteModal()">&#21462;&#28040;</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">&#21024;&#38500;</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR Code Sidebar -->
+<div class="qr-sidebar" id="qrSidebar">
+  <div class="qr-code-wrapper">
+    <canvas id="qrCanvas"></canvas>
+    <p class="qr-label">&#25195;&#30721;&#35266;&#30475;</p>
+    <small class="qr-hint">&#25163;&#26426;&#26174;&#31034;</small>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <p class="footer-copy">&copy; 2026 Lei Hao</p>
+      <span class="footer-dot">&bull;</span>
+      <span style="color:var(--text-muted);font-size:0.8rem">&#35270;&#35273;&#21019;&#24847;&#24037;&#20316;&#23460;</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="app.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('loaded')});</script>
+</body>
+</html>
