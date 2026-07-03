@@ -222,7 +222,7 @@ function captureFirstFrame(videoUrl) {
     video.playsInline = true;
     video.preload = 'auto';
     video.src = videoUrl;
-    var timeout = setTimeout(function() { video.remove(); resolve(null); }, 8000);
+    var timeout = setTimeout(function() { video.remove(); resolve(null); }, 15000);
     video.addEventListener('loadeddata', function() { video.currentTime = 0.1; });
     video.addEventListener('seeked', function() {
       clearTimeout(timeout);
@@ -329,11 +329,9 @@ function handleVideoFileSelect(e) {
   document.getElementById('videoFileInfo').style.display = 'flex';
   document.querySelector('.file-drop-zone').style.display = 'none';
   document.getElementById('videoFileName').textContent = file.name + ' (' + formatFileSize(file.size) + ')';
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    pendingVideoFileData = { name: file.name, dataUrl: ev.target.result };
-  };
-  reader.readAsDataURL(file);
+  // Use createObjectURL for instant access (no async file reading needed)
+  var objUrl = URL.createObjectURL(file);
+  pendingVideoFileData = { name: file.name, dataUrl: objUrl, isObjectUrl: true };
 }
 function clearVideoFile() {
   pendingVideoFileData = null;
@@ -407,17 +405,9 @@ async function saveVideo(e) {
   } else {
     if (pendingVideoFileData) {
       fileName = pendingVideoFileData.name;
-      var uploadResp = await apiPost('/api/upload-base64', {
-        filename: pendingVideoFileData.name,
-        data: pendingVideoFileData.dataUrl
-      });
-      if (!uploadResp || !uploadResp.url) {
-        showToast('\u6587\u4ef6\u4e0a\u4f20\u5931\u8d25');
-        pendingVideoFileData = null;
-        return;
-      }
-      url = uploadResp.url;
-      captureSrc = uploadResp.url;
+      // Directly use the object URL / data URL without server upload
+      url = pendingVideoFileData.dataUrl;
+      captureSrc = pendingVideoFileData.dataUrl;
       needCapture = true;
       pendingVideoFileData = null;
     } else if (id) {
