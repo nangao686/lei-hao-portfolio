@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "lei-hao-portfolio",
   "version": "1.0.0",
   "description": "Lei Hao Portfolio - Video Showcase Website",
@@ -8,5 +8,8 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "isomorphic-git": "^1.38.6"
   }
 }

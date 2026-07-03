@@ -1,4 +1,4 @@
-// ---- Global Variables ----
+﻿// ---- Global Variables ----
 var categories = [];
 var videos = [];
 var currentFilter = 'all';
@@ -37,18 +37,67 @@ var playerDesc = document.getElementById('playerDesc');
 var deleteModal = document.getElementById('deleteModal');
 var deleteTitleEl = document.getElementById('deleteTitle');
 
-// ---- API Helper ----
+// ---- LocalStorage Data Layer ----
+var LS_PREFIX = 'portfolio_';
+function ls(k) { return LS_PREFIX + k; }
+
 function apiGet(path) {
-  return fetch(API_BASE + path).then(function(r) { return r.json(); });
+  if (path === '/api/categories') return Promise.resolve(JSON.parse(localStorage.getItem(ls('cats')) || '[]'));
+  if (path === '/api/videos') return Promise.resolve(JSON.parse(localStorage.getItem(ls('vids')) || '[]'));
+  return Promise.reject('Unknown');
 }
 function apiPost(path, data) {
-  return fetch(API_BASE + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(function(r) { return r.json(); });
+  if (path === '/api/categories' && data && data.name) {
+    var c = JSON.parse(localStorage.getItem(ls('cats')) || '[]');
+    if (c.indexOf(data.name) === -1) c.push(data.name);
+    localStorage.setItem(ls('cats'), JSON.stringify(c));
+    return Promise.resolve(c);
+  }
+  if (path === '/api/categories/del' && data && data.name) {
+    var c = JSON.parse(localStorage.getItem(ls('cats')) || '[]');
+    c = c.filter(function(x) { return x !== data.name; });
+    localStorage.setItem(ls('cats'), JSON.stringify(c));
+    return Promise.resolve(c);
+  }
+  if (path === '/api/categories/rename' && data && data.oldName) {
+    var c = JSON.parse(localStorage.getItem(ls('cats')) || '[]');
+    var idx = c.indexOf(data.oldName);
+    if (idx !== -1) c[idx] = data.newName;
+    localStorage.setItem(ls('cats'), JSON.stringify(c));
+    var v = JSON.parse(localStorage.getItem(ls('vids')) || '[]');
+    for (var i = 0; i < v.length; i++) { if (v[i].category === data.oldName) v[i].category = data.newName; }
+    localStorage.setItem(ls('vids'), JSON.stringify(v));
+    return Promise.resolve(c);
+  }
+  if (path === '/api/videos' && data) {
+    var v = JSON.parse(localStorage.getItem(ls('vids')) || '[]');
+    if (!data.id) { data.id = 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); v.push(data); }
+    else { var i = v.findIndex(function(x) { return x.id === data.id; }); if (i !== -1) v[i] = data; else v.push(data); }
+    localStorage.setItem(ls('vids'), JSON.stringify(v));
+    return Promise.resolve(data);
+  }
+  if (path === '/api/upload-base64') { return Promise.resolve({url: data.data}); }
+  return Promise.reject('Unknown');
 }
 function apiPut(path, data) {
-  return fetch(API_BASE + path, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(function(r) { return r.json(); });
+  if (path === '/api/videos' && data) {
+    var v = JSON.parse(localStorage.getItem(ls('vids')) || '[]');
+    var i = v.findIndex(function(x) { return x.id === data.id; });
+    if (i !== -1) v[i] = data;
+    localStorage.setItem(ls('vids'), JSON.stringify(v));
+    return Promise.resolve(data);
+  }
+  return Promise.reject('Unknown');
 }
 function apiDelete(path) {
-  return fetch(API_BASE + path, {method:'DELETE'}).then(function(r) { return r.json(); });
+  if (path.indexOf('/api/videos/') === 0) {
+    var id = path.replace('/api/videos/', '');
+    var v = JSON.parse(localStorage.getItem(ls('vids')) || '[]');
+    v = v.filter(function(x) { return x.id !== id; });
+    localStorage.setItem(ls('vids'), JSON.stringify(v));
+    return Promise.resolve({success: true});
+  }
+  return Promise.reject('Unknown');
 }
 
 // ---- Init ----

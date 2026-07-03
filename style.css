@@ -1,4 +1,4 @@
-/* ============================================
+﻿/* ============================================
    Lei Hao Portfolio - Complete CSS
    ============================================ */
 
@@ -39,8 +39,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-cn:   'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', var(--font-sans);
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-cn:   'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
 }
 
 /* ---- Reset & Base ---- */
