@@ -431,11 +431,6 @@ async function saveVideo(e) {
     fileName: fileName,
     capturedThumb: null
   };
-  if (needCapture && captureSrc) {
-    showToast('\u2744\u6b63\u5728\u6293\u53d6\u89c6\u9891\u5c01\u9762...');
-    var captured = await captureFirstFrame(captureSrc);
-    if (captured) { data.capturedThumb = captured; }
-  }
   try {
     if (id) { await apiPut('/api/videos', data); }
     else { await apiPost('/api/videos', data); }
@@ -445,6 +440,25 @@ async function saveVideo(e) {
     showToast('\u89c6\u9891\u300c' + data.title + '\u300d\u5df2\u4fdd\u5b58');
   } catch(e) {
     showToast('\u4fdd\u5b58\u5931\u8d25\uff1a' + e.message);
+    return;
+  }
+  // Capture thumbnail in background (after save)
+  if (needCapture && captureSrc) {
+    var cap = captureFirstFrame(captureSrc);
+    cap.then(function(captured) {
+      if (captured) {
+        try {
+          var savedVids = JSON.parse(localStorage.getItem(ls('vids')) || '[]');
+          for (var i = 0; i < savedVids.length; i++) {
+            if (savedVids[i].id === data.id) {
+              savedVids[i].capturedThumb = captured;
+              localStorage.setItem(ls('vids'), JSON.stringify(savedVids));
+              break;
+            }
+          }
+        } catch(e) {}
+      }
+    });
   }
 }
 // ---- Delete ----
