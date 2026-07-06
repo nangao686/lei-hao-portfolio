@@ -1,10 +1,10 @@
-const http = require('http');
+﻿const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
 const crypto = require('crypto');
 
-const PORT = 8765;
+const PORT = process.env.PORT || 8765;
 const DATA_DIR = path.join(__dirname, 'data');
 const FILES_DIR = path.join(DATA_DIR, 'files');
 const THUMBS_DIR = path.join(DATA_DIR, 'thumbs');
@@ -15,7 +15,7 @@ const VIDEOS_FILE = path.join(DATA_DIR, 'videos.json');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 });
 
-const DEFAULT_CATEGORIES = ['风景', '人物', '城市', '创意', '其他'];
+const DEFAULT_CATEGORIES = ['椋庢櫙', '浜虹墿', '鍩庡競', '鍒涙剰', '鍏朵粬'];
 
 function readJSON(filePath, defaultVal) {
   try {
